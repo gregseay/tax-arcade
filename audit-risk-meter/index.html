@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Risk Meter</title>
+<meta name="claude:search" content="An arcade-style quiz game from The Tax Arcade. Real estate investors answer seven playful questions about their rental losses, records, income and vehicle use, and a big gauge needle swings from totally chill toward the IRS is calling. Each answer explains why it matters, and the end screen gives an audit shield score, a verdict, fixes to make first and a high score sign-up. Navy and white cabinet with pixel lettering.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday game, playful but trustworthy
+   IDEA a pressure gauge on an arcade cabinet that reads how ready your return is if the IRS comes asking
+   PICTURE a large half-dial whose needle swings after every answer, zones from Totally chill to The IRS is calling
+   COLOUR and TYPE white ground, navy #003A70 cabinet, steel blue #8E9FBC, deep navy #041E42; Montserrat + Press Start 2P for numbers
+   LAYOUT one centred cabinet up to 760px: gauge on top, question below; results and next steps follow */
+:root{color-scheme:light;--bg:#fff;--ink:#041E42;--navy:#003A70;--deep:#041E42;--steel:#8E9FBC;--mist:#F2F5F9;--line:#DCE3EE;--muted:#4A5A70;--soft:#C9D3E3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:760px;margin:0 auto}
+.px{font-family:"Press Start 2P",monospace;letter-spacing:.5px}
+a{color:var(--navy)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="../shared/arcade.css">
+</head>
+<body>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand{color:var(--navy);text-decoration:none;font-size:18px;letter-spacing:1px}
+.brand b{font-weight:800}
+.back{color:var(--muted);font-size:14px;font-weight:600}
+.cab{background:var(--navy);border-radius:22px;padding:clamp(14px,3vw,26px);box-shadow:0 8px 0 var(--deep)}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--soft);margin-bottom:14px}
+.hud b{color:#fff;font-size:13px;font-weight:400}
+.dial{background:#fff;border-radius:14px;padding:16px 16px 12px;border:2px solid var(--steel)}
+.dial svg{display:block;width:100%;max-width:460px;height:auto;margin:0 auto}
+#needle{transform-origin:200px 200px;transition:transform .9s cubic-bezier(.3,1.5,.5,1)}
+.zones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:460px;margin:6px auto 0;text-align:center;font-size:12px;font-weight:700;color:var(--muted);line-height:1.25}
+.zones span.on{color:var(--navy)}
+.readout{text-align:center;margin:10px 0 0;font-size:12px;color:var(--navy)}
+.screen{background:var(--deep);border:2px solid var(--steel);border-radius:14px;color:#fff;padding:clamp(18px,4vw,32px);margin-top:14px}
+.lights{display:flex;gap:6px;margin:0 0 18px}
+.lights i{flex:1;height:8px;border-radius:4px;background:#1B3A66}
+.lights i.on{background:var(--steel)}
+.lights i.now{background:#fff}
+h1{margin:0 0 8px;font-size:clamp(30px,6vw,44px);line-height:1.08;letter-spacing:-.02em;font-weight:800;text-wrap:balance}
+h2{margin:0 0 18px;font-size:clamp(20px,4vw,25px);line-height:1.25;font-weight:700}
+.lead{color:#DCE3EE;font-size:17px;margin:0 0 20px;max-width:60ch}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;text-align:left;width:100%;min-height:56px;padding:12px 16px;border-radius:10px;border:2px solid #2C5486;background:#0A2A55;color:#fff;font:600 16px/1.35 Montserrat,sans-serif;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--steel);background:#0E3466}
+.opt:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--steel);outline-offset:2px}
+.opt .k{flex:0 0 auto;width:30px;height:30px;border-radius:6px;background:var(--navy);display:grid;place-items:center;font-size:10px;color:var(--soft)}
+.opt.pick{border-color:#fff;background:var(--navy)}
+.opt.pick .k{background:#fff;color:var(--navy)}
+.opt:disabled{cursor:default}
+.opt:disabled:not(.pick){opacity:.55}
+.why{margin-top:18px;background:#fff;color:var(--ink);border-radius:12px;padding:18px 20px}
+.why .pts{font-size:11px;color:var(--navy);margin:0 0 8px}
+.why p{margin:0}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:50px;padding:0 24px;border-radius:10px;border:0;background:#fff;color:var(--navy);font:700 16px Montserrat,sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 4px 0 var(--steel)}
+.btn.ghost{background:transparent;color:#fff;border:2px solid var(--steel);box-shadow:none}
+.btn.solid{background:var(--navy);color:#fff;box-shadow:0 4px 0 var(--deep)}
+.big{font-size:clamp(40px,9vw,60px);line-height:1;margin:6px 0 14px}
+.verdict{display:inline-block;padding:8px 14px;border-radius:8px;background:#fff;color:var(--navy);font-weight:800;font-size:18px;margin-bottom:12px}
+@media(max-width:520px){.opt{font-size:15px}.btn{width:100%}.zones{font-size:11px}}
+</style>
+<div class="band">
+<div class="wrap">
+<div class="top">
+<a class="back" href="#" data-link="arcade">Back to the Tax Arcade</a>
+</div>
+<div class="cab">
+<div class="hud px"><span>GAME 04 · AUDIT RISK METER</span><span>SHIELD <b id="shield">100</b></span></div>
+<div class="dial">
+<svg viewBox="0 0 400 230" role="img" aria-label="Audit risk gauge" id="gauge">
+<g id="arcs"></g>
+<g id="ticks"></g>
+<g id="needle"><path d="M196 200 L200 52 L204 200 Z" fill="#041E42"></path></g>
+<circle cx="200" cy="200" r="16" fill="#041E42"></circle>
+<circle cx="200" cy="200" r="6" fill="#8E9FBC"></circle>
+</svg>
+<div class="zones" id="zones"><span>Totally chill</span><span>Mostly calm</span><span>Raised eyebrows</span><span>The IRS is calling</span></div>
+<p class="readout px" id="readout">RISK 000</p>
+</div>
+<div class="screen" id="screen" aria-live="polite"></div>
+</div>
+<div id="below"></div>
+</div>
+</div>
+
+<style>
+.after{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.panel{border:1px solid var(--line);border-radius:16px;padding:22px;background:#fff}
+.panel h3{margin:0 0 14px;font-size:20px;color:var(--navy)}
+.panel.tint{background:var(--mist)}
+.fixes{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.fixes li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
+.fixes .n{width:30px;height:30px;border-radius:6px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:10px}
+.fixes b{display:block}
+.fixes p{margin:2px 0 0;color:var(--muted);font-size:15px}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+input{width:100%;font:16px Montserrat,sans-serif;padding:12px;border:2px solid var(--line);border-radius:8px;color:var(--ink);background:#fff}
+input#ini{text-transform:uppercase;font-family:"Press Start 2P",monospace;font-size:14px;max-width:130px}
+.field{margin-bottom:14px}
+.small{font-size:13px;color:var(--muted);margin:10px 0 0}
+.note{margin-top:12px;padding:12px;border-radius:8px;background:#fff;border:1px solid var(--line);font-size:14px}
+.foot{margin-top:26px;font-size:13px;color:var(--muted);max-width:70ch}
+</style>
+<div class="band" style="padding-top:0">
+<div class="wrap">
+<p class="foot">For education and fun. Nobody can predict an audit: the IRS picks returns with computer scoring, mismatched paperwork and some random selection. This meter shows how ready you'd be if the IRS asked, not your odds. It isn't tax advice for your situation.</p>
+</div>
+</div>
+
+<script src="../shared/config.js"></script>
+<script src="../shared/arcade.js"></script>
+<script>
+{
+const Q=[
+ {q:"Do your rentals show a loss that lowers the tax on your other income?",
+  o:[["No, my rentals make money or break even",0],["They show a loss, but it just carries forward",2],["Yes, through the short-term rental rules",9],["Yes, I claim real estate pro status and also have a full-time job",15]],
+  why:"Rental losses that wipe out job income get a closer look, and pro status with a full-time job is one of the first things IRS examiners check. It's allowed, but the hours have to add up.",
+  fix:["Back up your loss","Keep hour logs and records that prove you qualify for the rules you're using."]},
+ {q:"If the IRS asked for your hours tomorrow, what would you hand them?",
+  o:[["A log I keep as I go",0],["My calendar and some notes",6],["My best guess",15],["I don't need to track hours",3]],
+  why:"Courts regularly throw out hour totals pieced together after the fact. A log kept as you go is the best proof you can have.",
+  fix:["Start a running hours log","REPS Ledger is free and takes a minute a day.",true]},
+ {q:"Does all your rent make it onto your return, including cash, Venmo and Zelle?",
+  o:[["Every dollar",0],["Most of it",12],["I'm honestly not sure",15]],
+  why:"Airbnb, VRBO and payment apps report income to the IRS. When a return shows less than what was reported, IRS computers flag it automatically.",
+  fix:["Match your income to your 1099s","Tie your reported rent to every platform and payment app before you file."]},
+ {q:"Where do your expense numbers come from?",
+  o:[["Bookkeeping software and receipts",0],["A mix of records and estimates",7],["Mostly round-number guesses",14]],
+  why:"A return full of round numbers, or expenses that look high for the rent you collect, can draw attention. Receipts and clean books are what hold up when you're asked.",
+  fix:["Get your books in order","Track expenses in software and save receipts as you go."]},
+ {q:"Do you or your family stay at your rental?",
+  o:[["Never",0],["A few nights a year",3],["A couple of weeks or more",11]],
+  why:"Stay more than 14 days, or more than 10% of the days it's rented if that's higher, and your write-offs can be limited. Family stays count as yours unless they pay fair rent.",
+  fix:["Count your personal days","Keep a calendar of who stays and whether they paid fair rent."]},
+ {q:"How do you write off your car or truck for your rentals?",
+  o:[["I keep a mileage log",0],["I write off a set percentage",8],["I write off 100% of it",14],["I don't write off a vehicle",0]],
+  why:"Writing off 100% of a vehicle is a classic red flag unless it never gets personal use. A mileage log with dates and trips is the standard proof.",
+  fix:["Keep a mileage log","Dates, places and miles for every rental trip. An app makes it easy."]},
+ {q:"What do you do when a letter from the IRS shows up?",
+  o:[["Open it and deal with it right away",0],["Set it aside for later",13],["I've never gotten one",0]],
+  why:"Most IRS letters are automated notices about a mismatch. Answering by the deadline usually settles it. Ignoring one is how small problems get bigger.",
+  fix:["Answer IRS letters fast","Open them the day they come and send them to your CPA."]}
+];
+const MAX=Q.reduce((t,q)=>t+Math.max(...q.o.map(o=>o[1])),0);
+const ZONES=["Totally chill","Mostly calm","Raised eyebrows","The IRS is calling"];
+const $=s=>document.getElementById(s);
+const scr=$("screen"),below=$("below");
+let st={step:-1,a:[],shown:false};
+if(window.claude?.hot?.snapshot)window.claude.hot.snapshot(()=>st);
+const pad=n=>String(n).padStart(3,"0");
+const risk=()=>Math.round(st.a.reduce((t,v,i)=>t+(v==null?0:Q[i].o[v][1]),0)/MAX*100);
+const zone=r=>r<25?0:r<50?1:r<75?2:3;
+
+// gauge
+{
+ const cx=200,cy=200,R=150,w=34,cols=["#DCE3EE","#8E9FBC","#3F6A9A","#003A70"];
+ const pt=(a,r)=>[cx+r*Math.cos(a),cy-r*Math.sin(a)];
+ $("arcs").innerHTML=cols.map((c,i)=>{
+  const a0=Math.PI*(1-i/4),a1=Math.PI*(1-(i+1)/4)+.01;
+  const [x0,y0]=pt(a0,R),[x1,y1]=pt(a1,R),[x2,y2]=pt(a1,R-w),[x3,y3]=pt(a0,R-w);
+  return `<path d="M${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1} L${x2} ${y2} A${R-w} ${R-w} 0 0 0 ${x3} ${y3} Z" fill="${c}"></path>`;
+ }).join("");
+ let t="";for(let i=0;i<=20;i++){const a=Math.PI*(1-i/20),[x0,y0]=pt(a,R+6),[x1,y1]=pt(a,R+(i%5?14:20));t+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#041E42" stroke-width="${i%5?1.5:3}" stroke-linecap="round"></line>`}
+ $("ticks").innerHTML=t;
+}
+function setGauge(){
+ const r=risk(),z=zone(r);
+ $("needle").style.transform=`rotate(${-90+r*1.8}deg)`;
+ $("readout").textContent="RISK "+pad(r);
+ $("shield").textContent=pad(100-r);
+ [...$("zones").children].forEach((s,i)=>s.classList.toggle("on",i===z&&st.a.length>0));
+}
+const lights=()=>`<div class="lights" aria-hidden="true">${Q.map((_,i)=>`<i class="${i<st.step||(i===st.step&&st.shown)?"on":i===st.step?"now":""}"></i>`).join("")}</div>`;
+
+function start(){st={step:-1,a:[],shown:false};draw()}
+function draw(){
+ setGauge();below.innerHTML="";
+ if(st.step<0){
+  scr.innerHTML=`<h1>Audit Risk Meter</h1>
+  <p class="lead">Seven quick questions about how you handle your rentals. Watch the needle move from "totally chill" toward "the IRS is calling," and find out what to tighten up.</p>
+  <p class="px" style="font-size:11px;color:var(--soft);margin:0">2 MIN · 7 QUESTIONS · HIGHEST SHIELD WINS</p>
+  <div class="row"><button class="btn" id="go">Press start</button></div>`;
+  $("go").onclick=()=>{st.step=0;draw();scr.querySelector("button")?.focus()};
+  return;
+ }
+ if(st.step>=Q.length)return result();
+ const i=st.step,q=Q[i],v=st.a[i];
+ scr.innerHTML=`${lights()}
+  <p class="px" style="font-size:10px;color:var(--soft);margin:0 0 10px">QUESTION ${i+1} OF ${Q.length}</p>
+  <h2>${q.q}</h2>
+  <div class="opts">${q.o.map((o,k)=>`<button class="opt${v===k?" pick":""}" data-k="${k}" ${st.shown?"disabled":""}><span class="k px">${"ABCD"[k]}</span><span>${o[0]}</span></button>`).join("")}</div>
+  ${st.shown?`<div class="why"><p class="pts px">${q.o[v][1]?"+"+q.o[v][1]+" RISK":"NO RISK ADDED"}</p><p>${q.why}</p></div>
+  <div class="row"><button class="btn" id="next">${i===Q.length-1?"See my results":"Next question"}</button></div>`:""}`;
+ scr.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{st.a[i]=+b.dataset.k;st.shown=true;draw();$("next")?.focus()});
+ if(st.shown)$("next").onclick=()=>{st.step++;st.shown=false;draw();scr.querySelector("button")?.focus()};
+}
+function result(){
+ const r=risk(),z=zone(r),sh=100-r;
+ const msgs=["Your records look ready for questions. Keep doing what you're doing.","Mostly solid, with a couple of spots worth tightening before you file.","A few habits here could turn a routine IRS letter into a long conversation.","If the IRS came asking, this could get uncomfortable. The good news: every item below is fixable."];
+ const fixes=Q.map((q,i)=>({q,pts:q.o[st.a[i]][1]})).filter(x=>x.pts>=6).sort((a,b)=>b.pts-a.pts);
+ scr.innerHTML=`<p class="px" style="font-size:11px;color:var(--soft);margin:0">AUDIT SHIELD</p>
+  <p class="big px">${pad(sh)}</p>
+  <span class="verdict">${ZONES[z]}</span>
+  <p class="lead">${msgs[z]}</p>
+  <div class="row"><a class="btn" href="#" data-link="book">Book your 15-minute discovery call</a><button class="btn ghost" id="again">Play again</button></div>`;
+ $("again").onclick=start;
+ below.innerHTML=`<div class="after">
+  <div class="panel"><h3>${fixes.length?"Fix these first":"Nothing big to fix"}</h3>${fixes.length?`<ol class="fixes">${fixes.map((f,k)=>`<li><span class="n px">${k+1}</span><div><b>${f.q.fix[0]}</b><p>${f.q.fix[1]}${f.q.fix[2]?` <a href="#" data-link="ledger">Try REPS Ledger</a>`:""}</p></div></li>`).join("")}</ol>`:`<p style="margin:0;color:var(--muted)">Your answers didn't raise any big flags. Keep your records current and your shield stays strong.</p>`}</div>
+  <div class="panel tint" id="claimbox"></div></div>`;
+ Arcade.claimPanel($("claimbox"),{game:"audit",scoreName:"Shield",getScore:()=>({score:sh,shown:pad(sh)})});
+}
+window.claude?.hot?.ready?window.claude.hot.ready(d=>{if(d&&d.a)st=d;draw()}):draw();
+}
+</script>
+</body>
+</html>

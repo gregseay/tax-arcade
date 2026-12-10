@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Depreciation Slot Machine</title>
+<meta name="claude:search" content="An arcade-style slot machine game from The Tax Arcade. Real estate investors enter a purchase price and property type, pull the lever, and three reels land on typical cost segregation percentages and the bonus depreciation rate. A payout screen compares the first-year write-off with and without a cost segregation study, with a rough tax savings estimate and a high score sign-up. Navy and white cabinet with pixel lettering.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday game, playful but trustworthy
+   IDEA a Vegas slot machine whose reels are the piles a cost seg study sorts a building into
+   PICTURE the cabinet: three reels, a lever, a payout screen showing the year-one jackpot
+   COLOUR and TYPE white ground, navy #003A70 cabinet, steel blue #8E9FBC trim, deep navy #041E42; Montserrat + Press Start 2P for numbers
+   LAYOUT machine left and property inputs right on a laptop; on a phone title, machine, inputs, then the breakdown */
+:root{color-scheme:light;--bg:#fff;--ink:#041E42;--navy:#003A70;--deep:#041E42;--steel:#8E9FBC;--mist:#F2F5F9;--line:#DCE3EE;--muted:#4A5A70;--soft:#C9D3E3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1160px;margin:0 auto}
+.px{font-family:"Press Start 2P",monospace;letter-spacing:.5px}
+a{color:var(--navy)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="../shared/arcade.css">
+</head>
+<body>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.brand{color:var(--navy);text-decoration:none;font-size:18px;letter-spacing:1px}
+.brand b{font-weight:800}
+.back{color:var(--muted);font-size:14px;font-weight:600}
+h1{margin:0 0 6px;font-size:clamp(30px,5vw,46px);line-height:1.05;letter-spacing:-.02em;font-weight:800;color:var(--navy);text-wrap:balance}
+.sub{margin:0 0 26px;color:var(--muted);font-size:17px;max-width:62ch}
+.game{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:880px){.game{grid-template-columns:minmax(0,1fr)}}
+.cab{position:relative;background:var(--navy);border-radius:26px 26px 18px 18px;padding:clamp(16px,3vw,26px);box-shadow:0 10px 0 var(--deep)}
+.marquee{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--deep);border:2px solid var(--steel);border-radius:12px;padding:12px 16px;color:#fff;font-size:11px;margin-bottom:16px}
+.marquee .lights{display:flex;gap:6px}
+.marquee .lights i{width:10px;height:10px;border-radius:50%;background:var(--steel)}
+.spinning .marquee .lights i{animation:blink .4s infinite alternate}
+.marquee .lights i:nth-child(2n){animation-delay:.2s}
+@keyframes blink{to{background:#fff}}
+.reels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;background:var(--deep);border-radius:14px;padding:12px}
+.reel{background:#fff;border-radius:10px;padding:14px 8px 12px;text-align:center;box-shadow:inset 0 10px 14px -10px rgba(4,30,66,.45),inset 0 -10px 14px -10px rgba(4,30,66,.45);overflow:hidden}
+.reel .cap{font-size:9px;color:var(--muted);margin-bottom:10px;line-height:1.6}
+.reel .val{font-size:clamp(20px,4vw,30px);color:var(--navy);line-height:1.2;transition:filter .1s}
+.reel.go .val{filter:blur(1.5px)}
+.reel .what{font-size:13px;color:var(--muted);margin-top:10px;font-weight:600;min-height:2.6em}
+.reel svg{display:block;margin:0 auto 6px}
+.pull{display:flex;gap:14px;align-items:stretch;margin-top:16px}
+.payout{flex:1;background:var(--deep);border:2px solid var(--steel);border-radius:12px;padding:16px 18px;color:#fff}
+.payout .lab{font-size:10px;color:var(--soft);margin:0 0 8px;line-height:1.6}
+.payout .amt{font-size:clamp(24px,5vw,38px);line-height:1.1;margin:0;white-space:nowrap}
+.payout .note{margin:10px 0 0;color:#DCE3EE;font-size:14px}
+.lever{flex:0 0 auto;width:96px;border:0;border-radius:12px;background:var(--deep);border:2px solid var(--steel);color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding:14px 8px;font:inherit}
+.lever .stick{width:10px;height:70px;background:var(--soft);border-radius:5px;position:relative;transform-origin:bottom center;transition:transform .25s}
+.lever .stick::before{content:"";position:absolute;top:-22px;left:50%;transform:translateX(-50%);width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:inset -4px -4px 0 var(--steel)}
+.lever span{font-size:9px;line-height:1.6}
+.lever:hover .stick{transform:rotate(-8deg)}
+.lever.down .stick{transform:scaleY(.35)}
+.lever:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--steel);outline-offset:2px}
+@media(max-width:520px){.pull{flex-direction:column}.lever{width:100%;flex-direction:row;justify-content:center;min-height:60px}.lever .stick{display:none}.lever span{font-size:12px}}
+.panel{border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--mist)}
+.panel h2{margin:0 0 16px;font-size:20px;color:var(--navy)}
+.field{margin-bottom:16px}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+input,select{width:100%;font:16px Montserrat,sans-serif;padding:11px 12px;border:2px solid var(--line);border-radius:8px;color:var(--ink);background:#fff;min-height:46px}
+.money{position:relative}
+.money::before{content:"$";position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:600}
+.money input{padding-left:26px}
+input[type=range]{padding:0;border:0;accent-color:var(--navy);min-height:32px;background:transparent}
+.rangehead{display:flex;justify-content:space-between;gap:10px}
+.rangehead b{white-space:nowrap;color:var(--navy)}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+.err{color:#A1262C;font-weight:600;font-size:14px;margin:6px 0 0}
+</style>
+<div class="band" style="padding-bottom:8px">
+<div class="wrap">
+<div class="top">
+<a class="back" href="#" data-link="arcade">Back to the Tax Arcade</a>
+</div>
+<h1>Depreciation Slot Machine</h1>
+<p class="sub">Tell us about a rental, pull the lever, and see how much more you might write off in year one with a cost segregation study. Every spin lands in the typical range for your kind of property.</p>
+<div class="game">
+<div class="cab" id="cab">
+<div class="marquee px" aria-hidden="true"><div class="lights"><i></i><i></i><i></i><i></i></div><span>GAME 03 · DEPRECIATION SLOTS</span><div class="lights"><i></i><i></i><i></i><i></i></div></div>
+<div class="reels" id="reels">
+<div class="reel" id="r0"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#003A70" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"></rect><path d="M5 9h14M8 5.5v1M8 12v3"></path></svg><div class="cap px">5-YEAR PILE</div><div class="val px" id="v0">--</div><div class="what">Appliances, carpet, cabinets</div></div>
+<div class="reel" id="r1"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#003A70" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V8M10 21V8M16 21V8M22 21V8M4 8l3-4 3 4M10 8l3-4 3 4M16 8l3-4 3 4M2 12h22M2 17h22"></path></svg><div class="cap px">15-YEAR PILE</div><div class="val px" id="v1">--</div><div class="what">Driveway, fencing, landscaping</div></div>
+<div class="reel" id="r2"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#003A70" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"></path></svg><div class="cap px">BONUS</div><div class="val px" id="v2">--</div><div class="what">Share of both piles you can write off now</div></div>
+</div>
+<div class="pull">
+<div class="payout" aria-live="polite">
+<p class="lab px" id="plab">EXTRA YEAR-ONE WRITE-OFF</p>
+<p class="amt px" id="pamt">$0</p>
+<p class="note" id="pnote">Pull the lever to spin for your property.</p>
+</div>
+<button class="lever" id="lever" aria-label="Pull the lever to spin"><div class="stick"></div><span class="px">PULL</span></button>
+</div>
+</div>
+
+<form class="panel" id="form" novalidate>
+<h2>Your property</h2>
+<div class="field"><label for="price">Purchase price</label><div class="money"><input id="price" inputmode="numeric" value="400,000" autocomplete="off"></div><p class="err" id="perr" hidden>Enter a purchase price, like 400,000.</p></div>
+<div class="field"><div class="rangehead"><label for="land">Share that's land</label><b id="landv">20%</b></div><input id="land" type="range" min="5" max="50" step="1" value="20"><p class="hint">Land can't be written off. Your county's property tax assessment is a good place to look.</p></div>
+<div class="field"><label for="type">Kind of property</label><select id="type">
+<option value="sfr">Long-term single-family rental</option>
+<option value="str">Furnished short-term rental</option>
+<option value="mf">Small multifamily (2 to 4 units)</option>
+<option value="apt">Apartment building (5+ units)</option>
+</select></div>
+<div class="field"><label for="when">When did you buy it?</label><select id="when">
+<option value="1">After Jan. 19, 2025, or still shopping</option>
+<option value=".4">Jan. 1 to 19, 2025</option>
+<option value=".6">2024</option>
+<option value=".8">2023</option>
+<option value="1">Late 2017 through 2022</option>
+</select></div>
+<div class="field" style="margin-bottom:0"><label for="rate">Your top tax bracket</label><select id="rate">
+<option value=".22">22%</option><option value=".24" selected>24%</option><option value=".32">32%</option><option value=".35">35%</option><option value=".37">37%</option>
+</select></div>
+</form>
+</div>
+</div>
+</div>
+
+<style>
+.res{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;margin-top:12px}
+@media(max-width:880px){.res{grid-template-columns:minmax(0,1fr)}}
+.res h2{margin:0 0 6px;font-size:clamp(22px,3vw,28px);color:var(--navy);line-height:1.2}
+.res .lead{margin:0 0 20px;color:var(--muted)}
+.bar{margin-bottom:18px}
+.bar .lab{display:flex;justify-content:space-between;gap:12px;font-weight:600;margin-bottom:6px}
+.bar .lab b{white-space:nowrap;color:var(--navy)}
+.track{height:26px;background:var(--mist);border-radius:6px;overflow:hidden}
+.fill{height:100%;background:var(--steel);border-radius:6px;transition:width .8s ease}
+.fill.main{background:var(--navy)}
+.big{background:var(--navy);color:#fff;border-radius:16px;padding:22px}
+.big .lab{font-size:10px;color:var(--soft);margin:0 0 10px;line-height:1.6}
+.big .amt{font-size:clamp(28px,5vw,40px);margin:0;line-height:1.1;white-space:nowrap}
+.big p{margin:12px 0 0;color:#DCE3EE;font-size:15px}
+.piles{margin-top:20px;display:grid;gap:10px}
+.pile{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.pile b{color:var(--navy)}
+.pile .n{font-weight:700;white-space:nowrap;text-align:right}
+.pile span:not(.n){grid-column:1/-1;color:var(--muted);font-size:14px}
+</style>
+<div class="band" style="padding-top:24px">
+<div class="wrap res">
+<div>
+<h2 id="headline">With a study, your year-one write-off could be much bigger</h2>
+<p class="lead" id="sublead">Rough first full year of write-offs for the building, based on the last spin.</p>
+<div class="bar"><div class="lab"><span>Without a study</span><b id="woT">$0</b></div><div class="track"><div class="fill" id="woB" style="width:0"></div></div></div>
+<div class="bar"><div class="lab"><span>With a study</span><b id="wT">$0</b></div><div class="track"><div class="fill main" id="wB" style="width:0"></div></div></div>
+</div>
+<div>
+<div class="big">
+<p class="lab px">ROUGH TAX SAVINGS IN YEAR ONE</p>
+<p class="amt px" id="save">$0</p>
+<p id="savenote">At your bracket, if you can use the write-off against your other income.</p>
+</div>
+<div class="piles" id="piles"></div>
+</div>
+</div>
+</div>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:20px}
+.card{border:1px solid var(--line);border-radius:16px;padding:22px;background:#fff}
+.card h3{margin:0 0 8px;font-size:18px;color:var(--navy)}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.card a{display:inline-block;margin-top:10px;font-weight:700}
+.sec{margin:0 0 18px;font-size:clamp(22px,3vw,28px);color:var(--navy)}
+</style>
+<div class="band" style="background:var(--mist)">
+<div class="wrap">
+<h2 class="sec">Before you cash out</h2>
+<div class="cards">
+<div class="card"><h3>Can you use the write-off?</h3><p>Losses from long-term rentals usually can't offset your job income unless you qualify as a real estate professional. Furnished short-term rentals you're actively involved in follow different rules.</p><a id="repslink" href="#" data-link="reps">Play the REPS Challenge</a></div>
+<div class="card"><h3>A study costs money</h3><p>A cost segregation study is done by engineers and has a fee. It usually pays off best on bigger purchases, so run the numbers before you order one.</p><p style="margin-top:10px">When you're ready, we recommend RE Cost Seg, our preferred cost segregation partner. They work with real estate investors and can tell you up front whether a study is worth it for your property.</p><a href="#" data-link="costseg">Meet our cost seg partner</a></div>
+<div class="card"><h3>Faster now can mean more later</h3><p>Writing off more today can mean more tax when you sell, because some of that write-off gets taxed back. Planning ahead can soften that.</p></div>
+</div>
+</div>
+</div>
+
+<style>
+.cta{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px}
+.ctabox{background:var(--navy);color:#fff;border-radius:20px;padding:clamp(22px,4vw,36px)}
+.ctabox h2{margin:0 0 10px;font-size:clamp(22px,3vw,30px);line-height:1.2}
+.ctabox p{margin:0 0 18px;color:#DCE3EE}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:50px;padding:0 22px;border-radius:10px;border:0;background:#fff;color:var(--navy);font:700 16px Montserrat,sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 4px 0 var(--steel)}
+.btn.solid{background:var(--navy);color:#fff;box-shadow:0 4px 0 var(--deep)}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.ghost{color:#fff;font-weight:600;align-self:center}
+.claim h3{margin:0 0 14px;font-size:20px;color:var(--navy)}
+input#ini{text-transform:uppercase;font-family:"Press Start 2P",monospace;font-size:14px;max-width:130px}
+.small{font-size:13px;color:var(--muted);margin:10px 0 0}
+.msg{margin-top:12px;padding:12px;border-radius:8px;background:#fff;border:1px solid var(--line);font-size:14px}
+.foot{margin-top:28px;font-size:13px;color:var(--muted);max-width:75ch}
+@media(max-width:520px){.btn{width:100%}}
+</style>
+<div class="band">
+<div class="wrap">
+<div class="cta">
+<div class="ctabox">
+<h2>Want your real number?</h2>
+<p>Let's look at your property, whether you can use the write-off, and whether a study makes sense for you.</p>
+<div class="btns"><a class="btn" id="book" href="#" data-link="book">Book your 15-minute discovery call</a></div>
+<p style="margin:18px 0 0;font-size:14px">Ready for a study quote? <a href="#" data-link="costsegQuote" style="color:#fff;font-weight:700">Get one from our cost seg partner</a>. We may earn a referral fee.</p>
+</div>
+<div class="panel claim" id="claimbox"></div>
+</div>
+<p class="foot">For education and fun. Reel percentages are rough typical ranges, not results from a real study, and figures are a rough first full year that ignores when in the year you bought. Bonus depreciation rates follow the year you bought and put the property in service. This isn't tax advice for your situation, so talk with a CPA before you act.</p>
+</div>
+</div>
+
+<script src="../shared/config.js"></script>
+<script src="../shared/arcade.js"></script>
+<script>
+{
+const TYPES={
+ sfr:{r5:[10,18],r15:[5,10],life:27.5,five:"Appliances, carpet, cabinets",fifteen:"Driveway, fencing, landscaping"},
+ str:{r5:[15,25],r15:[5,12],life:39,five:"Furniture, appliances, decor",fifteen:"Hot tub deck, patio, landscaping"},
+ mf:{r5:[10,16],r15:[6,12],life:27.5,five:"Appliances, flooring, cabinets",fifteen:"Parking, fencing, landscaping"},
+ apt:{r5:[10,18],r15:[8,15],life:27.5,five:"Appliances, flooring, fixtures",fifteen:"Parking lots, signs, landscaping"}
+};
+const $=s=>document.getElementById(s);
+const usd=n=>"$"+Math.round(Math.max(0,n)).toLocaleString("en-US");
+const pctTxt=n=>Math.round(n)+"%";
+let st={r5:null,r15:null,spun:false,spinning:false,mult:null};
+if(window.claude?.hot?.snapshot) window.claude.hot.snapshot(()=>({r5:st.r5,r15:st.r15,spun:st.spun}));
+
+function inputs(){
+ const price=+String($("price").value).replace(/[^0-9.]/g,"");
+ return {price,land:+$("land").value/100,t:TYPES[$("type").value],bonus:+$("when").value,rate:+$("rate").value};
+}
+function mid(a){return (a[0]+a[1])/2}
+function calc(r5,r15){
+ const {price,land,t,bonus,rate}=inputs();
+ const B=price*(1-land),A5=B*r5/100,A15=B*r15/100,rest=B-A5-A15;
+ const without=B/t.life;
+ const withS=(A5+A15)*bonus+(1-bonus)*(A5*.2+A15*.05)+rest/t.life;
+ return {B,A5,A15,rest,without,withS,extra:withS-without,save:(withS-without)*rate,t,bonus,rate};
+}
+function render(final){
+ const {price,t}=inputs();
+ const ok=price>=10000;
+ $("perr").hidden=ok;
+ $("r0").querySelector(".what").textContent=t.five;
+ $("r1").querySelector(".what").textContent=t.fifteen;
+ if(!ok||!st.spun){blank();return}
+ const r5=st.r5,r15=st.r15;
+ const c=calc(r5,r15);
+ if(final!==false){
+  $("v0").textContent=pctTxt(r5);$("v1").textContent=pctTxt(r15);$("v2").textContent=pctTxt(c.bonus*100);
+ }
+ $("plab").textContent=st.spun?"JACKPOT · EXTRA YEAR-ONE WRITE-OFF":"SAMPLE SPIN · EXTRA YEAR-ONE WRITE-OFF";
+ $("pamt").textContent=usd(c.extra);
+ $("pnote").textContent=st.spun?`That's ${usd(c.withS)} in year one with a study, versus ${usd(c.without)} without.`:"Pull the lever to spin for your property.";
+ const max=Math.max(c.withS,c.without,1);
+ $("woT").textContent=usd(c.without);$("wT").textContent=usd(c.withS);
+ $("woB").style.width=(c.without/max*100)+"%";$("wB").style.width=(c.withS/max*100)+"%";
+ $("headline").textContent=c.without>0?`A study could multiply your year-one write-off by about ${(c.withS/c.without).toFixed(1)}`:"See your year-one write-off";
+ $("sublead").textContent=`Based on a ${usd(c.B)} building, after taking out land.${st.spun?"":" Shown for a sample spin."}`;
+ $("piles").innerHTML=[
+  ["5-year pile",c.A5,t.five+". Written off over 5 years, or right away with bonus."],
+  ["15-year pile",c.A15,t.fifteen+". Written off over 15 years, or right away with bonus."],
+  [`${t.life}-year pile`,c.rest,`The walls, roof and structure. Written off slowly over ${t.life} years${t.life===39?", since short-term rentals count as non-residential":""}.`]
+ ].map(([h,n,s])=>`<div class="pile"><b>${h}</b><span class="n">${usd(n)}</span><span>${s}</span></div>`).join("");
+ $("save").textContent=usd(c.save);
+ $("savenote").textContent=`At a ${Math.round(c.rate*100)}% bracket, if you can use the extra write-off against your other income.`;
+ st.mult=st.spun&&c.without>0?Math.min(160,Math.round(c.withS/c.without*10)):null;
+}
+function blank(){
+ ["v0","v1","v2"].forEach(id=>$(id).textContent="--");
+ $("plab").textContent="EXTRA YEAR-ONE WRITE-OFF";
+ $("pamt").textContent="$ ???";
+ $("pnote").textContent="Fill in your property, then pull the lever.";
+ $("woT").textContent="--";$("wT").textContent="--";
+ $("woB").style.width="0";$("wB").style.width="0";
+ $("headline").textContent="Pull the lever to see your results";
+ $("sublead").textContent="Your year-one write-off with and without a study will show up here.";
+ $("piles").innerHTML="";
+ $("save").textContent="$ ???";
+ $("savenote").textContent="Your rough tax savings will show up here after you spin.";
+ st.mult=null;
+}
+function rnd(a){return a[0]+Math.random()*(a[1]-a[0])}
+function spin(){
+ if(st.spinning)return;
+ const {price,t,bonus}=inputs();
+ if(price<10000){render();$("price").focus();return}
+ st.spinning=true;
+ const lever=$("lever"),cab=$("cab");
+ lever.classList.add("down");cab.classList.add("spinning");
+ const f5=Math.round(rnd(t.r5)),f15=Math.round(rnd(t.r15));
+ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const stops=reduce?[0,0,0]:[700,1100,1500];
+ const timers=[0,1,2].map(i=>{
+  $("r"+i).classList.add("go");
+  return setInterval(()=>{$("v"+i).textContent=i===2?["40%","60%","80%","100%"][Math.floor(Math.random()*4)]:Math.round(Math.random()*30)+"%"},70);
+ });
+ setTimeout(()=>lever.classList.remove("down"),300);
+ stops.forEach((ms,i)=>setTimeout(()=>{
+  clearInterval(timers[i]);$("r"+i).classList.remove("go");
+  $("v"+i).textContent=i===0?pctTxt(f5):i===1?pctTxt(f15):pctTxt(bonus*100);
+  if(i===2){st.r5=f5;st.r15=f15;st.spun=true;st.spinning=false;cab.classList.remove("spinning");render();mountClaim()}
+ },ms));
+}
+$("lever").onclick=spin;
+$("form").addEventListener("input",e=>{
+ if(e.target.id==="land")$("landv").textContent=$("land").value+"%";
+ if(st.spinning)return;
+ st.r5=null;st.r15=null;st.spun=false;render();
+});
+$("price").addEventListener("blur",()=>{const v=inputs().price;if(v)$("price").value=Math.round(v).toLocaleString("en-US")});
+$("form").onsubmit=e=>{e.preventDefault();spin()};
+function mountClaim(){Arcade.claimPanel($("claimbox"),{game:"slots",scoreName:"Multiplier",getScore:()=>st.mult==null?{score:null,shown:"Spin first"}:{score:st.mult,shown:(st.mult/10).toFixed(1)+"x"}})}
+const boot=d=>{if(d&&d.spun){st.r5=d.r5;st.r15=d.r15;st.spun=true}render();mountClaim()};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

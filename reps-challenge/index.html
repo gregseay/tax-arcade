@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REPS Status Challenge</title>
+<meta name="claude:search" content="An arcade-style quiz game from The Tax Arcade where real estate investors answer eight questions about their work hours, job and records to see if they might qualify as a real estate professional for tax purposes. Each answer shows a short explanation and adds points to a score. The results screen shows the two hour tests as bars, a verdict and next steps. Navy and white game cabinet with pixel-style score lettering.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday game, playful but trustworthy
+   IDEA an arcade cabinet screen running a CPA's qualifying checklist
+   PICTURE the cabinet itself: score, progress lights, question, then two test gauges at the end
+   COLOUR white ground, Cornerstone navy #003A70 cabinet, steel blue #8E9FBC, deep navy #041E42
+   TYPE Montserrat (Gotham stand-in) + Press Start 2P for score and labels only
+   LAYOUT one centred cabinet up to 760px; on a phone it fills the width */
+:root{color-scheme:light;--bg:#fff;--ink:#041E42;--navy:#003A70;--deep:#041E42;--steel:#8E9FBC;--mist:#F2F5F9;--line:#DCE3EE;--muted:#4A5A70;--soft:#C9D3E3;--pass:#1E6B45;--warn:#8A5A00;--fail:#A1262C}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:760px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand{color:var(--navy);text-decoration:none;font-size:18px;letter-spacing:1px}
+.brand b{font-weight:800}
+.back{color:var(--muted);font-size:14px;font-weight:600}
+.cab{background:var(--navy);border-radius:22px;padding:clamp(16px,3vw,28px);box-shadow:0 8px 0 var(--deep)}
+.screen{background:var(--deep);border:2px solid var(--steel);border-radius:14px;color:#fff;padding:clamp(20px,4vw,36px)}
+.px{font-family:"Press Start 2P",monospace;letter-spacing:.5px}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--soft)}
+.score{color:#fff;font-size:14px}
+.lights{display:flex;gap:6px;margin:14px 0 22px}
+.lights i{flex:1;height:8px;border-radius:4px;background:#1B3A66}
+.lights i.on{background:var(--steel)}
+.lights i.now{background:#fff}
+h1{margin:0 0 6px;font-size:clamp(30px,6vw,44px);line-height:1.08;letter-spacing:-.02em;font-weight:800}
+h2{margin:0 0 18px;font-size:clamp(21px,4vw,26px);line-height:1.25;font-weight:700}
+.lead{color:#DCE3EE;font-size:17px;margin:0 0 22px;max-width:60ch}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;text-align:left;width:100%;min-height:56px;padding:12px 16px;border-radius:10px;border:2px solid #2C5486;background:#0A2A55;color:#fff;font:600 16px/1.35 Montserrat,sans-serif;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--steel);background:#0E3466}
+.opt:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.opt .k{flex:0 0 auto;width:30px;height:30px;border-radius:6px;background:var(--navy);display:grid;place-items:center;font-size:10px;color:var(--soft)}
+.opt.pick{border-color:#fff;background:var(--navy)}
+.opt.pick .k{background:#fff;color:var(--navy)}
+.opt:disabled{cursor:default}
+.opt:disabled:not(.pick){opacity:.55}
+.why{margin-top:18px;background:#fff;color:var(--ink);border-radius:12px;padding:18px 20px}
+.why .pts{font-size:11px;color:var(--navy);margin:0 0 8px}
+.why p{margin:0}
+.why .flag{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);color:var(--warn);font-weight:600}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:50px;padding:0 24px;border-radius:10px;border:0;background:#fff;color:var(--navy);font:700 16px Montserrat,sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 4px 0 var(--steel)}
+.btn.ghost{background:transparent;color:#fff;border:2px solid var(--steel);box-shadow:none}
+.btn.solid{background:var(--navy);color:#fff;box-shadow:0 4px 0 var(--deep)}
+.big{font-size:clamp(40px,9vw,64px);line-height:1;color:#fff;margin:6px 0 14px}
+.verdict{display:inline-block;padding:8px 14px;border-radius:8px;background:#fff;color:var(--navy);font-weight:800;font-size:18px;margin-bottom:12px}
+.gauge{margin:20px 0 0}
+.gauge .lab{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:#DCE3EE;margin-bottom:6px}
+.gauge .lab b{color:#fff;white-space:nowrap}
+.track{position:relative;height:22px;background:#1B3A66;border-radius:6px}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--steel);transition:width .8s ease}
+.fill.ok{background:#fff}
+.mark{position:absolute;top:-6px;bottom:-6px;width:3px;background:#fff;border-radius:2px}
+.mark span{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:4px;font-size:9px;color:var(--soft);white-space:nowrap}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.checks li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
+.checks .tag{font-size:9px;padding:6px 4px;border-radius:6px;color:#fff;white-space:nowrap;min-width:62px;text-align:center}
+.t-pass{background:var(--pass)}.t-warn{background:var(--warn)}.t-fail{background:var(--fail)}
+.checks b{display:block}
+.checks span{color:var(--muted);font-size:15px}
+.after{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:22px;background:#fff}
+.panel h3{margin:0 0 14px;font-size:20px;color:var(--navy)}
+.panel.tint{background:var(--mist)}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+input{width:100%;font:16px Montserrat,sans-serif;padding:12px;border:2px solid var(--line);border-radius:8px;color:var(--ink);background:#fff}
+input#ini{text-transform:uppercase;font-family:"Press Start 2P",monospace;font-size:14px;max-width:130px}
+.field{margin-bottom:14px}
+.small{font-size:13px;color:var(--muted);margin:10px 0 0}
+.note{margin-top:12px;padding:12px;border-radius:8px;background:#fff;border:1px solid var(--line);font-size:14px}
+.foot{margin-top:26px;font-size:13px;color:var(--muted);max-width:70ch}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+@media(max-width:520px){.opt{font-size:15px}.btn{width:100%}}
+</style>
+<link rel="stylesheet" href="../shared/arcade.css">
+</head>
+<body>
+
+
+<div class="band">
+<div class="wrap">
+<div class="top">
+<a class="back" href="#" data-link="arcade">Back to the Tax Arcade</a>
+</div>
+<div class="cab"><div class="screen" id="screen" aria-live="polite"></div></div>
+<div id="below"></div>
+<p class="foot">For education and fun. This game gives a rough read on your situation, not tax advice. The real rules have more detail than eight questions can cover, so talk with a CPA before you claim real estate professional status on a return.</p>
+</div>
+</div>
+
+<script src="../shared/config.js"></script>
+<script src="../shared/arcade.js"></script>
+<script>
+{
+
+const Q = [
+ {q:"In a typical year, about how many hours do you personally spend working in real estate?",
+  sub:"Count time developing, building, buying, renting, managing, leasing or brokering property.",
+  o:[["Under 500 hours",0],["500 to 750 hours",4],["751 to 1,000 hours",16],["Over 1,000 hours",20]],
+  why:"Test one: you need more than 750 hours a year in real estate businesses you are actively involved in. That works out to about 15 hours a week, every week."},
+ {q:"Do you also have a job outside of real estate?",
+  o:[["Yes, a full-time job",0],["Yes, a part-time job",6],["No, real estate is my work",14]],
+  why:"Hours at another job count against you in the next test. A typical full-time job is about 2,000 hours a year, so you would need more than that in real estate as well."},
+ {q:"Of all the hours you work in a year, how much is real estate?",
+  o:[["Less than half",0],["About half",4],["More than half",12],["All of it",16]],
+  why:"Test two: more than half of all your working hours, in every job and business combined, have to be in real estate. This is the test that trips up most people with a day job."},
+ {q:"How do you do your real estate work?",
+  o:[["For myself or through my own company",12],["As an employee, and I own 5% or more of the company",12],["As an employee, and I own less than 5%",0]],
+  why:"Hours you work as an employee only count if you own at least 5% of the company. An agent or property manager on someone else's payroll can't count those hours."},
+ {q:"If you're married, who puts in the real estate hours?",
+  o:[["I'm not married",10],["Mostly one of us",10],["We split it fairly evenly",3]],
+  why:"One spouse has to pass both tests alone. You can't add your hours together to qualify, so an even split often means neither of you passes."},
+ {q:"Do you keep a record of your real estate hours?",
+  o:[["Yes, I log them as I go",14],["Sort of, I piece it together from my calendar later",7],["No, I'd be estimating",0]],
+  why:"If the IRS asks, you have to show your hours. Courts often throw out totals pieced together after the fact. A log kept as you go is your best defense."},
+ {q:"How involved are you in running your rentals?",
+  o:[["I handle most of it myself",10],["I share the work with a property manager",6],["A property manager handles everything",1]],
+  why:"Passing both tests is only step one. You also have to be actively involved in your rentals. Many investors also choose, on their return, to treat all their rentals as one activity so their hours add up across properties."},
+ {q:"What kind of rentals do you own?",
+  o:[["Long-term rentals",4],["Short-term rentals only",2],["Both",4],["None yet",0]],
+  why:"Pro status mostly helps with long-term rentals, letting rental losses offset your other income. Short-term rentals with average stays of 7 days or less follow different rules, so pro status may not be what you need for those."}
+];
+const HOURS=[350,650,875,1250], SHARE=[30,50,65,100];
+const $=s=>document.querySelector(s);
+const scr=$("#screen"), below=$("#below");
+let st={step:-1,a:[],shown:false,saved:false};
+if(window.claude?.hot?.snapshot) window.claude.hot.snapshot(()=>st);
+
+const pad=n=>String(n).padStart(3,"0");
+const total=()=>st.a.reduce((t,v,i)=>t+(v==null?0:Q[i].o[v][1]),0);
+const hud=()=>`<div class="hud px"><span>GAME 02 · REPS CHALLENGE</span><span class="score">SCORE ${pad(total())}</span></div>`;
+const lights=()=>`<div class="lights" aria-hidden="true">${Q.map((_,i)=>`<i class="${i<st.step||(i===st.step&&st.shown)?"on":i===st.step?"now":""}"></i>`).join("")}</div>`;
+
+function flagFor(i,v){
+ if(i===2&&v>=2&&st.a[1]===0&&st.a[0]!==3) return "Heads up: with a full-time job, you'd need more than about 2,000 real estate hours to pass this test.";
+ if(i===3&&v===2) return "Those employee hours won't count toward either test.";
+ if(i===4&&v===2) return "This one is worth a closer look with your CPA.";
+ if(i===5&&v>0) return "Our free REPS Ledger app makes logging hours quick.";
+ if(i===6&&v===2) return "With a manager doing everything, the active-involvement test gets hard to meet.";
+ return "";
+}
+
+function start(){st={step:-1,a:[],shown:false,saved:false};draw()}
+
+function draw(){
+ below.innerHTML="";
+ if(st.step<0){
+  scr.innerHTML=`${hud()}<div style="height:20px"></div>
+  <h1>Real Estate Pro Status Challenge</h1>
+  <p class="lead">Eight quick questions about how you spend your time. See if you might count as a real estate professional in the eyes of the IRS, and rack up points along the way.</p>
+  <p class="px" style="font-size:11px;color:var(--soft);margin:0 0 6px">2 MIN · 8 QUESTIONS · 100 PTS</p>
+  <div class="row"><button class="btn" id="go">Press start</button></div>`;
+  $("#go").onclick=()=>{st.step=0;draw()};
+  return;
+ }
+ if(st.step>=Q.length) return result();
+ const i=st.step,q=Q[i],v=st.a[i];
+ scr.innerHTML=`${hud()}${lights()}
+  <p class="px" style="font-size:10px;color:var(--soft);margin:0 0 10px">QUESTION ${i+1} OF ${Q.length}</p>
+  <h2>${q.q}</h2>${q.sub?`<p class="lead" style="font-size:15px;margin-top:-8px">${q.sub}</p>`:""}
+  <div class="opts">${q.o.map((o,k)=>`<button class="opt${v===k?" pick":""}" data-k="${k}" ${st.shown?"disabled":""}><span class="k px">${"ABCD"[k]}</span><span>${o[0]}</span></button>`).join("")}</div>
+  ${st.shown?`<div class="why"><p class="pts px">+${q.o[v][1]} PTS</p><p>${q.why}</p>${flagFor(i,v)?`<p class="flag">${flagFor(i,v)}${i===5&&v>0?` <a href="#" data-link="ledger">Try REPS Ledger</a>`:""}</p>`:""}</div>
+  <div class="row"><button class="btn" id="next">${i===Q.length-1?"See my results":"Next question"}</button></div>`:""}`;
+ scr.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{st.a[i]=+b.dataset.k;st.shown=true;draw();$("#next")?.focus()});
+ if(st.shown) $("#next").onclick=()=>{st.step++;st.shown=false;draw();scr.querySelector("button")?.focus()};
+}
+
+function result(){
+ const a=st.a,sc=total(),hrs=HOURS[a[0]],sh=SHARE[a[2]];
+ const hPass=a[0]>=2,hClose=a[0]===1,sPass=a[2]>=2,sClose=a[2]===1;
+ const jobClash=a[1]===0&&sPass&&a[0]!==3,emp=a[3]===2,even=a[4]===2;
+ let v,msg;
+ if(hPass&&sPass&&!emp&&!jobClash&&!even){v=sc>=80?"Strong contender":"Likely, with homework";msg="Based on your answers, you look like you could pass both tests. The next step is making sure your records would hold up if the IRS asked."}
+ else if((hPass||hClose)&&(sPass||sClose)&&!emp){v="On the bubble";msg="You're close, but something in your answers could keep you from qualifying. A little planning could make the difference."}
+ else{v="Not this year";msg="Based on your answers, pro status looks out of reach for now. There may be other ways to put your rental losses to work, and that's worth a conversation."}
+ const T=(ok,warn)=>ok?["PASS","t-pass"]:warn?["CLOSE","t-warn"]:["MISS","t-fail"];
+ const items=[
+  [T(hPass,hClose),"750-hour test",hPass?"You reported more than 750 hours in real estate.":"You need more than 750 hours a year."],
+  [T(sPass&&!jobClash,sClose||jobClash),"More-than-half test",jobClash?"A full-time job makes this one hard. Check your numbers.":sPass?"Most of your working time is in real estate.":"More than half your working hours must be real estate."],
+  [T(!emp,false),"Hours that count",emp?"Employee hours only count if you own 5% or more.":"Your hours look like they count."],
+  [T(!even,even),"Spouse rule",even?"One spouse has to pass both tests alone.":"No issue with splitting hours."],
+  [T(a[5]===0,a[5]===1),"Proof of hours",a[5]===0?"A running log is your best defense.":"Start a log as you go. Estimates don't hold up well."],
+  [T(a[6]===0,a[6]===1),"Active in your rentals",a[6]===2?"Hard to show when a manager does everything.":"You'll still need to show you're involved."]
+ ];
+ scr.innerHTML=`${hud()}<div style="height:18px"></div>
+  <p class="px" style="font-size:11px;color:var(--soft);margin:0">FINAL SCORE</p>
+  <p class="big px">${pad(sc)}</p>
+  <span class="verdict">${v}</span>
+  <p class="lead" style="margin-bottom:6px">${msg}</p>
+  <div class="gauge"><div class="lab"><span>Your real estate hours</span><b>about ${hrs.toLocaleString()}</b></div>
+   <div class="track"><div class="fill${hPass?" ok":""}" style="width:0" data-w="${Math.min(hrs/1500,1)*100}"></div><div class="mark" style="left:50%"><span class="px">750</span></div></div></div>
+  <div class="gauge" style="margin-top:34px"><div class="lab"><span>Share of your work in real estate</span><b>about ${sh}%</b></div>
+   <div class="track"><div class="fill${sPass&&!jobClash?" ok":""}" style="width:0" data-w="${sh}"></div><div class="mark" style="left:50%"><span class="px">HALF</span></div></div></div>
+  <div class="row" style="margin-top:38px"><a class="btn" href="#" data-link="book">Book your 15-minute discovery call</a><button class="btn ghost" id="again">Play again</button></div>`;
+ requestAnimationFrame(()=>scr.querySelectorAll(".fill").forEach(f=>f.style.width=f.dataset.w+"%"));
+ $("#again").onclick=start;
+ below.innerHTML=`<div class="after">
+  <div class="panel"><h3>Your scorecard</h3><ul class="checks">${items.map(([t,h,s])=>`<li><span class="tag px ${t[1]}">${t[0]}</span><div><b>${h}</b><span>${s}</span></div></li>`).join("")}</ul></div>
+  <div class="panel tint" id="claimbox"></div></div>
+  <p class="small" style="margin-top:14px">Want to track your hours for real? <a href="#" data-link="ledger">REPS Ledger</a> is free.</p>`;
+ Arcade.claimPanel($("#claimbox"),{game:"reps",scoreName:"Score",getScore:()=>({score:sc,shown:pad(sc)})});
+}
+
+window.claude?.hot?.ready?window.claude.hot.ready(d=>{if(d&&d.a){st=d}draw()}):draw();
+}
+</script>
+
+</body>
+</html>

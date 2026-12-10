@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guess the Write-Off</title>
+<meta name="claude:search" content="An arcade-style quiz game from The Tax Arcade. Real estate investors get ten rental property expenses on receipts, like a roof patch, a new roof or a mortgage payment, and guess whether each is written off now, spread out over years, or not written off at all. Correct answers build a streak bonus, and the end screen shows a score, a rank and a review of missed rounds with a high score sign-up. Navy and white cabinet with pixel lettering.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday game, playful but trustworthy
+   IDEA an arcade cabinet that feeds you a landlord's receipts one at a time to sort
+   PICTURE a big paper receipt for each expense, with three sorting buttons under it and a streak counter
+   COLOUR and TYPE white ground, navy #003A70 cabinet, steel blue #8E9FBC, deep navy #041E42; Montserrat + Press Start 2P for score
+   LAYOUT one centred cabinet up to 760px; receipt on top, buttons below; review and sign-up after */
+:root{color-scheme:light;--bg:#fff;--ink:#041E42;--navy:#003A70;--deep:#041E42;--steel:#8E9FBC;--mist:#F2F5F9;--line:#DCE3EE;--muted:#4A5A70;--soft:#C9D3E3;--pass:#1E6B45;--fail:#A1262C}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:760px;margin:0 auto}
+.px{font-family:"Press Start 2P",monospace;letter-spacing:.5px}
+a{color:var(--navy)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="../shared/arcade.css">
+</head>
+<body>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand{color:var(--navy);text-decoration:none;font-size:18px;letter-spacing:1px}
+.brand b{font-weight:800}
+.back{color:var(--muted);font-size:14px;font-weight:600}
+.cab{background:var(--navy);border-radius:22px;padding:clamp(14px,3vw,26px);box-shadow:0 8px 0 var(--deep)}
+.screen{background:var(--deep);border:2px solid var(--steel);border-radius:14px;color:#fff;padding:clamp(18px,4vw,32px)}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;font-size:11px;color:var(--soft)}
+.hud b{color:#fff;font-weight:400;font-size:13px}
+.lights{display:flex;gap:6px;margin:14px 0 20px}
+.lights i{flex:1;height:8px;border-radius:4px;background:#1B3A66}
+.lights i.ok{background:#fff}
+.lights i.no{background:var(--steel);opacity:.45}
+.lights i.now{background:var(--steel)}
+h1{margin:0 0 8px;font-size:clamp(30px,6vw,44px);line-height:1.08;letter-spacing:-.02em;font-weight:800;text-wrap:balance}
+.lead{color:#DCE3EE;font-size:17px;margin:0 0 20px;max-width:60ch}
+.receipt{position:relative;background:#fff;color:var(--ink);max-width:440px;margin:0 auto 22px;padding:22px 24px 26px;border-radius:4px 4px 0 0;box-shadow:0 8px 18px rgba(0,0,0,.25)}
+.receipt.in{animation:feed .45s ease-out}
+.receipt::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:12px;background:linear-gradient(-45deg,transparent 8px,#fff 0) 0 0/16px 12px repeat-x,linear-gradient(45deg,transparent 8px,#fff 0) 0 0/16px 12px repeat-x}
+@keyframes feed{from{transform:translateY(-14px);opacity:0}}
+.receipt .rh{display:flex;justify-content:space-between;gap:10px;font-size:9px;color:var(--muted);border-bottom:2px dashed var(--line);padding-bottom:10px;margin-bottom:14px}
+.receipt .item{font-size:clamp(19px,4vw,23px);font-weight:700;line-height:1.3;margin:0}
+.receipt .det{color:var(--muted);font-size:15px;margin:8px 0 0}
+.receipt .tot{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-top:2px dashed var(--line);margin-top:16px;padding-top:12px;font-weight:700}
+.receipt .tot .px{font-size:16px;color:var(--navy);white-space:nowrap}
+.stamp{position:absolute;right:14px;top:44px;transform:rotate(-10deg);border:3px solid currentColor;border-radius:6px;padding:6px 8px;font-size:10px;background:#fff;animation:stamp .25s ease-out}
+.stamp.ok{color:var(--pass)}.stamp.no{color:var(--fail)}
+@keyframes stamp{from{transform:rotate(-10deg) scale(1.8);opacity:0}}
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:104px;padding:12px 8px;border-radius:12px;border:2px solid #2C5486;background:#0A2A55;color:#fff;font:700 15px/1.25 Montserrat,sans-serif;text-align:center;cursor:pointer}
+.pick:hover:not(:disabled){border-color:var(--steel);background:#0E3466}
+.pick .k{font-size:9px;color:var(--soft)}
+.pick:disabled{cursor:default;opacity:.5}
+.pick.right{opacity:1;border-color:#fff;background:var(--navy)}
+.pick.wrong{opacity:1;border-color:var(--steel);border-style:dashed}
+.pick:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--steel);outline-offset:2px}
+.why{margin-top:16px;background:#fff;color:var(--ink);border-radius:12px;padding:16px 20px}
+.why .v{font-weight:800;margin:0 0 6px}
+.why p{margin:0}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:50px;padding:0 24px;border-radius:10px;border:0;background:#fff;color:var(--navy);font:700 16px Montserrat,sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 4px 0 var(--steel)}
+.btn.ghost{background:transparent;color:#fff;border:2px solid var(--steel);box-shadow:none}
+.btn.solid{background:var(--navy);color:#fff;box-shadow:0 4px 0 var(--deep)}
+.legend{display:grid;gap:10px;margin:0 0 20px}
+.legend div{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;color:#DCE3EE;font-size:15px}
+.legend b{color:#fff}
+.chip{width:34px;height:34px;border-radius:8px;background:var(--navy);display:grid;place-items:center}
+.big{font-size:clamp(40px,9vw,60px);line-height:1;margin:6px 0 14px}
+.rank{display:inline-block;padding:8px 14px;border-radius:8px;background:#fff;color:var(--navy);font-weight:800;font-size:18px;margin-bottom:12px}
+@media(max-width:520px){.pick{min-height:92px;font-size:14px}.btn{width:100%}}
+</style>
+<div class="band">
+<div class="wrap">
+<div class="top">
+<a class="back" href="#" data-link="arcade">Back to the Tax Arcade</a>
+</div>
+<div class="cab"><div class="screen" id="screen" aria-live="polite"></div></div>
+<div id="below"></div>
+</div>
+</div>
+
+<style>
+.after{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.panel{border:1px solid var(--line);border-radius:16px;padding:22px;background:#fff}
+.panel h3{margin:0 0 14px;font-size:20px;color:var(--navy)}
+.panel.tint{background:var(--mist)}
+.miss{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.miss li{border-top:1px solid var(--line);padding-top:12px}
+.miss li:first-child{border-top:0;padding-top:0}
+.miss b{display:block}
+.miss .a{font-size:14px;font-weight:700;color:var(--navy);margin:2px 0}
+.miss p{margin:0;color:var(--muted);font-size:15px}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+input{width:100%;font:16px Montserrat,sans-serif;padding:12px;border:2px solid var(--line);border-radius:8px;color:var(--ink);background:#fff}
+input#ini{text-transform:uppercase;font-family:"Press Start 2P",monospace;font-size:14px;max-width:130px}
+.field{margin-bottom:14px}
+.small{font-size:13px;color:var(--muted);margin:10px 0 0}
+.note{margin-top:12px;padding:12px;border-radius:8px;background:#fff;border:1px solid var(--line);font-size:14px}
+.foot{margin-top:26px;font-size:13px;color:var(--muted);max-width:70ch}
+</style>
+<div class="band" style="padding-top:0">
+<div class="wrap">
+<p class="foot">For education and fun. Answers assume a long-term rental and the usual treatment. Real situations can differ, such as elections you make on your return or how a project is bundled, so talk with a CPA before you file.</p>
+</div>
+</div>
+
+<script src="../shared/config.js"></script>
+<script src="../shared/arcade.js"></script>
+<script>
+{
+const ICONS=[
+ '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"></path></svg>',
+ '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>',
+ '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M5.6 5.6l12.8 12.8"></path></svg>'
+];
+const LABELS=["Write it off now","Spread it out over years","No write-off"];
+// a: 0 now, 1 spread, 2 never
+const POOL=[
+ {item:"Patching a leak in the roof after a storm",det:"A roofer fixes a few shingles and the flashing.",amt:800,a:0,why:"Fixing something to keep it working is a repair, so you write it off this year."},
+ {item:"Tearing off and replacing the whole roof",det:"New decking, underlayment and shingles.",amt:14000,a:1,why:"Replacing a major part of the building is an improvement. It's written off over 27.5 years like the building itself."},
+ {item:"A new refrigerator for the unit",det:"Old one died. Same size, nothing fancy.",amt:1100,a:0,why:"Most investors can write this off now, either with the $2,500-per-item safe harbor election or with bonus depreciation. Without either, it's spread over 5 years."},
+ {item:"The land under your rental",det:"Part of the purchase price, per the county assessment.",amt:60000,a:2,why:"Land never wears out, so it's never written off. Only the building and its parts are."},
+ {item:"The principal part of your mortgage payment",det:"The interest part of the same payment is separate.",amt:400,a:2,why:"Paying down principal is paying back a loan, not an expense. The interest is what you write off."},
+ {item:"Miles driving to the rental to fix a faucet",det:"Logged trip, round trip from your home.",amt:42,a:0,why:"Business miles for your rental are written off this year, at the IRS mileage rate or as actual costs. Keep a log."},
+ {item:"Painting the inside between tenants",det:"Same colors, routine turnover.",amt:3000,a:0,why:"Routine painting keeps the place in good shape, so it's a repair you write off now. Painting as part of a big remodel can be different."},
+ {item:"Adding a new bedroom and bathroom",det:"Permits, framing, plumbing, the works.",amt:45000,a:1,why:"Making the property bigger or better is an improvement. It's spread out over 27.5 years."},
+ {item:"Your own weekend of labor fixing up the unit",det:"20 hours you'd value at $50 an hour.",amt:1000,a:2,why:"You can't write off the value of your own time. Materials you bought for the job are a different story."},
+ {item:"Family beach trip where you checked on the rental one afternoon",det:"Flights, hotel and meals for four.",amt:4200,a:2,why:"When the main reason for a trip is personal, the travel isn't a rental expense. A trip mainly for the rental is a different story."},
+ {item:"Property management fee for the month",det:"8% of the rent collected.",amt:120,a:0,why:"Management fees are a normal operating cost, written off the year you pay them."},
+ {item:"Title insurance and recording fees when you bought",det:"From your closing statement.",amt:2400,a:1,why:"Most closing costs on a purchase get added to what you paid for the property and are written off over time with the building."},
+ {item:"Replacing the whole heating and air system",det:"New furnace, condenser and ductwork.",amt:9000,a:1,why:"The HVAC system is a major building system, so replacing it is an improvement written off over 27.5 years."},
+ {item:"Points you paid to get the rental's mortgage",det:"Loan origination fee on a 30-year loan.",amt:3000,a:1,why:"Points on a rental loan are spread out over the life of the loan, not written off all at once."},
+ {item:"Landlord insurance policy for the year",det:"Covers the building and liability.",amt:1300,a:0,why:"Insurance on a rental is an operating cost you write off for the year it covers."}
+];
+const ROUNDS=10;
+const $=s=>document.getElementById(s);
+const scr=$("screen"),below=$("below");
+const usd=n=>"$"+n.toLocaleString("en-US");
+const pad=n=>String(n).padStart(4,"0");
+let st={deck:[],i:-1,ans:[],score:0,streak:0,best:0,shown:false};
+if(window.claude?.hot?.snapshot)window.claude.hot.snapshot(()=>st);
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function start(){st={deck:shuffle(POOL.map((_,k)=>k)).slice(0,ROUNDS),i:-1,ans:[],score:0,streak:0,best:0,shown:false};draw()}
+const hud=()=>`<div class="hud px"><span>GAME 01 · GUESS THE WRITE-OFF</span><span>STREAK <b>x${st.streak}</b></span><span>SCORE <b>${pad(st.score)}</b></span></div>`;
+const lights=()=>`<div class="lights" aria-hidden="true">${st.deck.map((_,k)=>`<i class="${k<st.ans.length?(st.ans[k].ok?"ok":"no"):k===st.i?"now":""}"></i>`).join("")}</div>`;
+
+function draw(){
+ below.innerHTML="";
+ if(st.i<0){
+  scr.innerHTML=`${hud()}<div style="height:18px"></div>
+  <h1>Guess the Write-Off</h1>
+  <p class="lead">Ten receipts from a landlord's year. For each one, decide how it's handled on your taxes. Get them right in a row to build a streak bonus.</p>
+  <div class="legend">${LABELS.map((l,k)=>`<div><span class="chip">${ICONS[k]}</span><span><b>${l}.</b> ${["Deducted this year.","Written off a little each year.","Never written off."][k]}</span></div>`).join("")}</div>
+  <p class="px" style="font-size:11px;color:var(--soft);margin:0">3 MIN · 10 ROUNDS · 100 PTS + STREAK BONUS</p>
+  <div class="row"><button class="btn" id="go">Press start</button></div>`;
+  $("go").onclick=()=>{start();st.i=0;draw();scr.querySelector(".pick")?.focus()};
+  return;
+ }
+ if(st.i>=ROUNDS)return result();
+ const c=POOL[st.deck[st.i]],res=st.shown?st.ans[st.i]:null;
+ scr.innerHTML=`${hud()}${lights()}
+  <div class="receipt${res?"":" in"}">
+   <div class="rh px"><span>RECEIPT ${st.i+1}/${ROUNDS}</span><span>RENTAL #1</span></div>
+   <p class="item">${c.item}</p><p class="det">${c.det}</p>
+   <div class="tot"><span>Total</span><span class="px">${usd(c.amt)}</span></div>
+   ${res?`<span class="stamp px ${res.ok?"ok":"no"}">${res.ok?"CORRECT":"NOPE"}</span>`:""}
+  </div>
+  <div class="picks">${LABELS.map((l,k)=>`<button class="pick${res&&k===c.a?" right":""}${res&&!res.ok&&k===res.pick?" wrong":""}" data-k="${k}" ${res?"disabled":""}><span class="chip">${ICONS[k]}</span>${l}<span class="k px">KEY ${k+1}</span></button>`).join("")}</div>
+  ${res?`<div class="why"><p class="v">${res.ok?`Correct! +${res.pts} pts`:`The answer: ${LABELS[c.a].toLowerCase()}`}</p><p>${c.why}</p></div>
+  <div class="row"><button class="btn" id="next">${st.i===ROUNDS-1?"See my score":"Next receipt"}</button></div>`:""}`;
+ scr.querySelectorAll(".pick").forEach(b=>b.onclick=()=>choose(+b.dataset.k));
+ if(res)$("next").onclick=next;
+}
+function choose(k){
+ if(st.shown||st.i<0||st.i>=ROUNDS)return;
+ const c=POOL[st.deck[st.i]],ok=k===c.a;
+ let pts=0;
+ if(ok){st.streak++;st.best=Math.max(st.best,st.streak);pts=100+Math.min(st.streak-1,4)*25;st.score+=pts}else st.streak=0;
+ st.ans[st.i]={pick:k,ok,pts};st.shown=true;draw();$("next")?.focus();
+}
+function next(){st.i++;st.shown=false;draw();scr.querySelector(".pick")?.focus()}
+document.addEventListener("keydown",e=>{
+ if(e.target.closest&&e.target.closest("input,textarea"))return;
+ if(!st.shown&&st.i>=0&&st.i<ROUNDS&&["1","2","3"].includes(e.key)){choose(+e.key-1)}
+});
+function result(){
+ const right=st.ans.filter(a=>a.ok).length;
+ const ranks=[[10,"Write-Off Wizard"],[8,"Savvy Investor"],[6,"Solid Landlord"],[0,"Rookie Landlord"]];
+ const rank=ranks.find(r=>right>=r[0])[1];
+ const misses=st.ans.map((a,k)=>({a,c:POOL[st.deck[k]]})).filter(x=>!x.a.ok);
+ scr.innerHTML=`${hud()}<div style="height:18px"></div>
+  <p class="px" style="font-size:11px;color:var(--soft);margin:0">FINAL SCORE</p>
+  <p class="big px">${pad(st.score)}</p>
+  <span class="rank">${rank}</span>
+  <p class="lead">${right} of ${ROUNDS} right, with a best streak of ${st.best}. ${right>=8?"You know your way around a rental's receipts.":"Sorting expenses the right way can be worth real money, and it's where a lot of DIY returns go wrong."}</p>
+  <div class="row"><a class="btn" href="#" data-link="book">Book your 15-minute discovery call</a><button class="btn ghost" id="again">Play again</button></div>`;
+ $("again").onclick=()=>{start();st.i=0;draw()};
+ below.innerHTML=`<div class="after">
+  <div class="panel"><h3>${misses.length?"The ones that got away":"A perfect round"}</h3>${misses.length?`<ul class="miss">${misses.map(x=>`<li><b>${x.c.item}</b><p class="a">${LABELS[x.c.a]}</p><p>${x.c.why}</p></li>`).join("")}</ul>`:`<p style="margin:0;color:var(--muted)">Ten for ten. Play again for a new mix of receipts.</p>`}</div>
+  <div class="panel tint" id="claimbox"></div></div>`;
+ Arcade.claimPanel($("claimbox"),{game:"writeoff",scoreName:"Score",getScore:()=>({score:st.score,shown:pad(st.score)})});
+}
+window.claude?.hot?.ready?window.claude.hot.ready(d=>{if(d&&d.deck&&d.deck.length)st=d;draw()}):draw();
+}
+</script>
+</body>
+</html>

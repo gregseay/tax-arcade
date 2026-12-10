@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Tax Arcade</title>
+<meta name="claude:search" content="The Tax Arcade, a page of four quick tax games for real estate investors from Cornerstone CPA. A navy hero with a live high score board that switches between games, cards for Guess the Write-Off, the Real Estate Pro Status Challenge, the Depreciation Slot Machine and the Audit Risk Meter, how scoring works, and a discovery call button. Retro arcade lettering on a white and navy page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday game hub for a CPA firm, playful but trustworthy
+   IDEA an arcade lobby: a marquee, a high score cabinet and four machines to pick from
+   PICTURE the live high score board beside the title, then the four game cards
+   COLOUR and TYPE white ground, navy #003A70 hero, steel blue #8E9FBC, deep navy #041E42; Montserrat + Press Start 2P
+   LAYOUT hero split title/board on a laptop, stacked on a phone; four cards in a row, two, then one */
+:root{color-scheme:light;--navy:#003A70;--deep:#041E42;--steel:#8E9FBC;--mist:#F2F5F9;--line:#DCE3EE;--muted:#4A5A70;--soft:#C9D3E3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--deep);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1200px;margin:0 auto;padding:0 max(4vw,16px)}
+.px{font-family:"Press Start 2P",monospace;letter-spacing:.5px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--navy);color:#fff}
+.hero .in{display:flex;flex-wrap:wrap;gap:40px;align-items:center;padding-top:clamp(40px,6vw,72px);padding-bottom:clamp(40px,6vw,72px)}
+.hero .copy{flex:999 1 480px;display:flex;flex-direction:column;gap:18px}
+.eyebrow{margin:0;font-size:12px;color:var(--soft)}
+h1{margin:0;font-weight:800;font-size:clamp(40px,7vw,68px);line-height:1.03;letter-spacing:-.02em}
+.hero p.lead{margin:0;font-size:19px;color:#DCE3EE;max-width:34em}
+.board{flex:1 1 360px;background:var(--deep);border:2px solid var(--steel);border-radius:16px;padding:24px}
+.board h2{margin:0 0 16px;font-size:14px;text-align:center;font-weight:400}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.tabs button{min-height:44px;border-radius:8px;border:2px solid #2C5486;background:#0A2A55;color:var(--soft);font:600 12px/1.2 Montserrat,sans-serif;cursor:pointer;padding:4px}
+.tabs button[aria-selected=true]{background:#fff;color:var(--navy);border-color:#fff}
+.tabs button:focus-visible,.card a:focus-visible,.btn:focus-visible{outline:3px solid var(--steel);outline-offset:2px}
+.rows{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:12px}
+.rows li{display:grid;grid-template-columns:2.4em 3.5em 1fr;gap:8px}
+.rows li .s{text-align:right;white-space:nowrap}
+.rows li:first-child{color:#fff}
+.rows li{color:var(--soft)}
+.board .foot{margin:18px 0 0;font-size:14px;color:var(--soft);text-align:center}
+</style>
+<section class="hero">
+<div class="in">
+<div class="copy">
+<p class="eyebrow px">INSERT COIN · PRESS START</p>
+<h1>The Tax Arcade</h1>
+<p class="lead">Four quick games for real estate investors. Test what you know, pick up a few tax ideas you can use, and see how you stack up against everyone else.</p>
+</div>
+<div class="board">
+<h2 class="px">HIGH SCORES · THIS MONTH</h2>
+<div class="tabs" role="tablist" id="tabs"></div>
+<ol class="rows px" id="rows"></ol>
+<p class="foot" id="bfoot">Your initials could be first on the board.</p>
+</div>
+</div>
+</section>
+
+<style>
+.games{padding:clamp(40px,6vw,72px) 0}
+.games .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:26px}
+.games h2{margin:0;font-weight:800;font-size:clamp(28px,4vw,38px);line-height:1.1;color:var(--navy)}
+.games .head p{margin:0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:22px}
+.card{background:#fff;border:1px solid var(--line);border-top:6px solid var(--navy);border-radius:16px;padding:26px;display:flex;flex-direction:column;gap:12px;box-shadow:0 6px 20px rgba(4,30,66,.06)}
+.card:nth-child(even){border-top-color:var(--steel)}
+.ico{width:56px;height:56px;border-radius:12px;background:var(--navy);display:grid;place-items:center}
+.card:nth-child(even) .ico{background:var(--steel)}
+.card .num{margin:0;font-size:10px;color:var(--navy)}
+.card h3{margin:0;font-size:22px;line-height:1.25}
+.card p.d{margin:0;color:var(--muted);font-size:15px;flex-grow:1}
+.card .meta{margin:0;font-size:13px;font-weight:600;color:var(--muted)}
+.card a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:10px;background:var(--navy);color:#fff;font-weight:700;text-decoration:none;box-shadow:0 4px 0 var(--deep)}
+.card a:hover{background:#0B4A8A}
+</style>
+<section class="games">
+<div class="in">
+<div class="head"><h2>Choose your game</h2><p>Each one takes about 1 to 3 minutes.</p></div>
+<div class="grid">
+<article class="card">
+<div class="ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"></path><path d="M9 8h6M9 12h6"></path></svg></div>
+<p class="num px">GAME 01</p>
+<h3>Guess the Write-Off</h3>
+<p class="d">A new roof, a fridge for the rental, a mortgage payment. Can you write it off now, spread it out over years, or not at all?</p>
+<p class="meta">3 min · 10 rounds</p>
+<a href="#" data-link="writeoff">Play</a>
+</article>
+<article class="card">
+<div class="ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#041E42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></div>
+<p class="num px">GAME 02</p>
+<h3>Real Estate Pro Status Challenge</h3>
+<p class="d">Answer a few quick questions about how you spend your time and see whether you might count as a real estate professional in the eyes of the IRS.</p>
+<p class="meta">2 min · 8 questions</p>
+<a href="#" data-link="reps">Play</a>
+</article>
+<article class="card">
+<div class="ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="15" height="14" rx="2"></rect><path d="M7.5 9v6M10.5 9v6M13.5 9v6"></path><path d="M18 9h2.5V5"></path><circle cx="20.5" cy="4" r="1.5"></circle></svg></div>
+<p class="num px">GAME 03</p>
+<h3>Depreciation Slot Machine</h3>
+<p class="d">Enter what you paid for a rental, pull the lever, and see how much faster you could write off the building with a cost segregation study.</p>
+<p class="meta">1 min · Rough estimate only</p>
+<a href="#" data-link="slots">Play</a>
+</article>
+<article class="card">
+<div class="ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#041E42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16a8 8 0 0 1 16 0"></path><path d="M12 16l4-5"></path><circle cx="12" cy="16" r="1.5"></circle></svg></div>
+<p class="num px">GAME 04</p>
+<h3>Audit Risk Meter</h3>
+<p class="d">A handful of playful questions move the needle from "totally chill" to "the IRS is calling." Find out where you land and what to tighten up.</p>
+<p class="meta">2 min · 7 questions</p>
+<a href="#" data-link="audit">Play</a>
+</article>
+</div>
+</div>
+</section>
+
+<style>
+.how{background:var(--mist)}
+.how .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:24px;padding-top:48px;padding-bottom:48px}
+.how p{margin:0}
+.how .px{font-size:12px;color:var(--navy);margin-bottom:8px}
+.how .t{color:var(--muted)}
+.cta{padding:clamp(40px,6vw,72px) 0}
+.cta .box{background:var(--navy);color:#fff;border-radius:20px;padding:clamp(28px,4vw,48px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px}
+.cta .copy{flex:999 1 420px;display:flex;flex-direction:column;gap:10px}
+.cta .copy .px{margin:0;font-size:12px;color:var(--soft)}
+.cta h2{margin:0;font-weight:800;font-size:clamp(26px,3.5vw,34px);line-height:1.2}
+.cta .copy p{margin:0;color:#DCE3EE;font-size:17px}
+.btn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:56px;padding:0 28px;border-radius:10px;background:#fff;color:var(--navy);font-weight:500;font-size:17px;text-decoration:none;box-shadow:0 4px 0 var(--steel)}
+.legal{margin:28px 0 0;font-size:13px;color:var(--muted);max-width:75ch}
+@media(max-width:520px){.btn{width:100%}}
+</style>
+<section class="how">
+<div class="in">
+<div><p class="px">1 · PLAY</p><p class="t">Pick any game. No sign-up needed to start.</p></div>
+<div><p class="px">2 · SCORE</p><p class="t">Get your score plus a short explanation for every answer.</p></div>
+<div><p class="px">3 · CLAIM YOUR SPOT</p><p class="t">Add your initials and email to land on the high score board. Boards reset every month.</p></div>
+</div>
+</section>
+<section class="cta">
+<div class="in">
+<div class="box">
+<div class="copy">
+<p class="px">GAME OVER? NOT QUITE.</p>
+<h2>The real high score is a tax plan built for your portfolio.</h2>
+<p>Let's talk about what you own, what you're planning, and where you might be leaving money on the table.</p>
+</div>
+<a class="btn" href="#" data-link="book">Book your 15-minute discovery call</a>
+</div>
+<p class="legal">The Tax Arcade is for education and fun. Results are rough and general, not tax advice for your situation. Talk with a CPA before acting on anything here.</p>
+</div>
+</section>
+
+<script src="shared/config.js"></script>
+<script src="shared/arcade.js"></script>
+<script>
+{
+const GAMES=[["writeoff","Write-Off"],["reps","REPS"],["slots","Slots"],["audit","Audit"]];
+const $=id=>document.getElementById(id);
+let boards=null,cur="writeoff";
+$("tabs").innerHTML=GAMES.map(([id,n])=>`<button role="tab" id="t-${id}" aria-selected="${id===cur}" data-g="${id}">${n}</button>`).join("");
+function show(){
+ GAMES.forEach(([id])=>$("t-"+id).setAttribute("aria-selected",id===cur));
+ const rows=(boards&&boards[cur])||[];
+ const out=[];
+ for(let k=0;k<5;k++){const r=rows[k];out.push(`<li><span>${k+1}.</span><span>${r?Arcade.esc(r.initials):"---"}</span><span class="s">${r?Arcade.esc(r.shown):"----"}</span></li>`)}
+ $("rows").innerHTML=out.join("");
+ $("bfoot").textContent=rows.length?"Think you can beat that? Pick a game below.":"Your initials could be first on the board.";
+}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){cur=b.dataset.g;show()}});
+$("tabs").addEventListener("keydown",e=>{
+ if(!["ArrowLeft","ArrowRight"].includes(e.key))return;
+ const i=GAMES.findIndex(g=>g[0]===cur),n=(i+(e.key==="ArrowRight"?1:3))%4;cur=GAMES[n][0];show();$("t-"+cur).focus();
+});
+show();
+Arcade.getBoards("all").then(d=>{if(d&&d.ok){boards=d.boards;show()}}).catch(()=>{});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tax Arcade banner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:transparent;font-family:Montserrat,system-ui,sans-serif}
+.b{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 32px;background:#003A70;color:#fff;border-radius:20px;padding:clamp(22px,4vw,36px) clamp(20px,4vw,48px)}
+.l{display:flex;align-items:center;gap:22px;flex:999 1 420px}
+.i{flex:0 0 auto;width:84px;height:84px;border-radius:16px;background:#041E42;border:2px solid #8E9FBC;display:grid;place-items:center}
+.t{display:flex;flex-direction:column;gap:6px}
+.px{font-family:"Press Start 2P",monospace;letter-spacing:.5px}
+.k{margin:0;font-size:11px;color:#C9D3E3}
+.h{margin:0;font-weight:800;font-size:clamp(24px,3.4vw,34px);line-height:1.15}
+.s{margin:0;font-size:16px;color:#DCE3EE}
+a{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:0 32px;border-radius:12px;background:#fff;color:#003A70;font-size:14px;text-decoration:none;box-shadow:0 5px 0 #8E9FBC}
+a:focus-visible{outline:3px solid #8E9FBC;outline-offset:3px}
+@media(max-width:560px){.i{display:none}a{width:100%}}
+</style>
+</head>
+<body>
+<div class="b">
+<div class="l">
+<div class="i"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5.5"></rect><path d="M7 10.5v4M5 12.5h4"></path><circle cx="15.5" cy="11.5" r="1"></circle><circle cx="18" cy="14" r="1"></circle></svg></div>
+<div class="t">
+<p class="k px">NEW · THE TAX ARCADE</p>
+<p class="h">Think you know real estate tax?</p>
+<p class="s">Four quick games. Real tax ideas. A spot on the high score board.</p>
+</div>
+</div>
+<a class="px" href="#" data-link="arcade">PLAY NOW</a>
+</div>
+<script src="../shared/config.js"></script>
+<script src="../shared/arcade.js"></script>
+</body>
+</html>
