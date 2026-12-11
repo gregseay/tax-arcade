@@ -35,7 +35,13 @@ function setup() {
   const ss = SpreadsheetApp.getActive();
   const sh = ss.getSheetByName(SHEET) || ss.insertSheet(SHEET);
   sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold');
+  sh.getRange('B:B').setNumberFormat('@');
   sh.setFrozenRows(1);
+}
+
+// Sheets can turn "2026-12" into a date; read either form back as "yyyy-MM".
+function monthOf_(v) {
+  return Object.prototype.toString.call(v) === '[object Date]' ? Utilities.formatDate(v, TZ, 'yyyy-MM') : String(v).replace(/^'/, '');
 }
 
 function doGet(e) {
@@ -77,17 +83,17 @@ function doPost(e) {
     const month = Utilities.formatDate(new Date(), TZ, 'yyyy-MM');
     const vals = sh.getDataRange().getValues();
     for (let i = 1; i < vals.length; i++) {
-      if (vals[i][1] === month && vals[i][2] === game && String(vals[i][4]).toLowerCase() === email) { row = i + 1; break; }
+      if (monthOf_(vals[i][1]) === month && vals[i][2] === game && String(vals[i][4]).toLowerCase() === email) { row = i + 1; break; }
     }
     const shown = GAMES[game].fmt(score);
     if (row) {
       const old = Number(vals[row - 1][5]);
       const plays = Number(vals[row - 1][7] || 1) + 1;
       sh.getRange(row, 8).setValue(plays);
-      if (score > old) sh.getRange(row, 1, 1, 7).setValues([[new Date(), month, game, initials, email, score, shown]]);
+      if (score > old) sh.getRange(row, 1, 1, 7).setValues([[new Date(), "'" + month, game, initials, email, score, shown]]);
       best = Math.max(score, old);
     } else {
-      sh.appendRow([new Date(), month, game, initials, email, score, shown, 1, '']);
+      sh.appendRow([new Date(), "'" + month, game, initials, email, score, shown, 1, '']);
       row = sh.getLastRow();
       best = score;
     }
@@ -118,7 +124,7 @@ function boards_(game, n, withMe) {
   const month = Utilities.formatDate(new Date(), TZ, 'yyyy-MM');
   const rows = sheet_().getDataRange().getValues().slice(1)
     .filter(r => r[2] === game)
-    .map(r => ({ me: String(r[4]).toLowerCase(), i: r[3], s: Number(r[5]), t: new Date(r[0]).getTime(), m: r[1] }));
+    .map(r => ({ me: String(r[4]).toLowerCase(), i: r[3], s: Number(r[5]), t: new Date(r[0]).getTime(), m: monthOf_(r[1]) }));
   const sort = (a, b) => b.s - a.s || a.t - b.t;
   const pick = list => list.slice(0, n).map(r => withMe ? { initials: r.i, score: r.s, shown: GAMES[game].fmt(r.s), me: r.me } : { initials: r.i, score: r.s, shown: GAMES[game].fmt(r.s) });
   const monthRows = rows.filter(r => r.m === month).sort(sort);
