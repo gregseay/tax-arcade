@@ -6,7 +6,7 @@ window.ARCADE_CONFIG = {
 
   // Where buttons and links go. Pages on rei.cpa open in the same tab.
   LINKS: {
-    book:     "https://rei.cpa",                          // discovery call booking page
+    book:     "https://link.rei.cpa/widget/bookings/discovery-rei", // discovery call booking page
     arcade:   "https://rei.cpa/tax-arcade",
     reps:     "https://rei.cpa/tax-arcade-reps-challenge",
     slots:    "https://rei.cpa/tax-arcade-depreciation-slots",
