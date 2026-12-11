@@ -1,3 +1,4 @@
+/** @OnlyCurrentDoc */
 /**
  * Tax Arcade scorekeeper
  * Google Apps Script bound to the "Tax Arcade Scores" Google Sheet.
