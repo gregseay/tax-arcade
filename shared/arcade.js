@@ -27,6 +27,22 @@
   new MutationObserver(() => links()).observe(document.documentElement, { childList: true, subtree: true });
   document.addEventListener("DOMContentLoaded", () => links());
 
+  /* Google Analytics. Tells the host page (rei.cpa) what players do; a script in Squarespace
+     Code Injection passes these to GA4. Never sends emails or initials. */
+  const PAGE_ = ({ "guess-the-write-off": "writeoff", "reps-challenge": "reps", "depreciation-slots": "slots", "audit-risk-meter": "audit", "banner": "banner" })[location.pathname.split("/").filter(Boolean).pop()] || "arcade";
+  const IS_GAME = !["arcade", "banner"].includes(PAGE_);
+  let played = false;
+  function track(name, params){
+    try { window.parent.postMessage({ cornerstoneEvent: name, params: Object.assign({ tool: "tax_arcade", game: PAGE_ }, params || {}) }, "*"); } catch (e) {}
+  }
+  const firstPlay = () => { if (!played) { played = true; if (IS_GAME) track("arcade_game_start"); } };
+  document.addEventListener("pointerdown", firstPlay, true);
+  document.addEventListener("keydown", firstPlay, true);
+  document.addEventListener("click", e => {
+    const a = e.target.closest("[data-link]");
+    if (a) track(a.dataset.link === "book" ? "book_call_click" : "arcade_link_click", { link: a.dataset.link });
+  }, true);
+
   async function getBoards(game){
     if (!URL_) return null;
     const r = await fetch(URL_ + "?game=" + encodeURIComponent(game));
@@ -52,6 +68,8 @@
      opts: { game, title, scoreName, getScore: () => ({ score, shown }) } */
   function claimPanel(el, opts){
     const s = opts.getScore();
+    // Only after the visitor played this visit (a restored earlier result doesn't count).
+    if (played && s.score != null) track("arcade_game_complete", { score: s.score });
     el.innerHTML = `
       <h3>${esc(opts.title || "Claim your spot on the board")}</h3>
       <div class="hs-h"><b>This month's top 10</b><span>${esc(opts.scoreName || "Score")}</span></div>
@@ -88,6 +106,7 @@
         if (r.preview) note(`${ini} · ${cur.shown}. Preview only: scores aren't saved yet.`);
         else if (!r.ok) note(r.error || "Something went wrong. Try again.");
         else {
+          track("arcade_score_saved", { rank: r.rank || 0 });
           paint(r, { initials: ini, shown: r.best });
           note(r.rank ? `You're #${r.rank} this month! Your best: ${r.best}.` : `Saved. Your best this month: ${r.best}. Keep playing to crack the top 10.`, !!r.rank);
           btn.textContent = "Saved"; return;
@@ -97,5 +116,5 @@
     });
   }
 
-  window.Arcade = { cfg, links, reportHeight, getBoards, save, claimPanel, listHtml, esc };
+  window.Arcade = { cfg, links, reportHeight, getBoards, save, claimPanel, listHtml, esc, track };
 })();
